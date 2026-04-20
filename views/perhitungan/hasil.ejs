@@ -1,0 +1,187 @@
+<%- include('../partials/layout-head') %>
+<script>document.getElementById('pageTitle').textContent = 'Hasil Perhitungan WPM';</script>
+
+<div class="section-header">
+  <h1 class="section-title">
+    <i class='bx bxs-bar-chart-alt-2' style="color:var(--primary-500)"></i>
+    Hasil Perhitungan
+  </h1>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a href="/perhitungan" class="btn btn-outline-primary">
+      <i class='bx bx-calculator'></i>
+      Hitung Baru
+    </a>
+    <a href="/history" class="btn btn-secondary">
+      <i class='bx bx-history'></i>
+      History
+    </a>
+  </div>
+</div>
+
+<!-- Result Card -->
+<div class="card" style="margin-bottom:24px;overflow:hidden">
+  <!-- Header -->
+  <div class="result-header">
+    <h2><%= detail.header.judul %></h2>
+    <p>
+      <i class='bx bx-calendar'></i>
+      <%= new Date(detail.header.created_at).toLocaleDateString('id-ID', {weekday:'long',year:'numeric',month:'long',day:'numeric'}) %>
+      <% if (detail.header.keterangan) { %>
+        &nbsp;•&nbsp; <%= detail.header.keterangan %>
+      <% } %>
+    </p>
+  </div>
+
+  <!-- Podium (Top 3) -->
+  <% if (detail.alternatif.length >= 2) { %>
+  <div class="result-podium">
+    <!-- Rank 2 (kiri) -->
+    <% if (detail.alternatif.length >= 2) { %>
+    <div class="podium-item">
+      <div style="font-size:11px;font-weight:600;color:var(--gray-500);text-align:center;margin-bottom:6px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+        <%= detail.alternatif[1].nama_alternatif %>
+      </div>
+      <div class="podium-block podium-2">
+        <div class="podium-rank">2</div>
+        <div class="podium-score"><%= parseFloat(detail.alternatif[1].nilai_preferensi).toFixed(6) %></div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Rank 1 (tengah) -->
+    <div class="podium-item" style="flex:1.2;max-width:200px">
+      <div style="font-size:12px;font-weight:700;color:var(--warning);text-align:center;margin-bottom:6px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+        🏆 <%= detail.alternatif[0].nama_alternatif %>
+      </div>
+      <div class="podium-block podium-1" style="height:120px">
+        <div class="podium-rank">1</div>
+        <div class="podium-score" style="font-size:12px"><%= parseFloat(detail.alternatif[0].nilai_preferensi).toFixed(6) %></div>
+      </div>
+    </div>
+
+    <!-- Rank 3 (kanan) -->
+    <% if (detail.alternatif.length >= 3) { %>
+    <div class="podium-item">
+      <div style="font-size:11px;font-weight:600;color:var(--gray-500);text-align:center;margin-bottom:6px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+        <%= detail.alternatif[2].nama_alternatif %>
+      </div>
+      <div class="podium-block podium-3">
+        <div class="podium-rank">3</div>
+        <div class="podium-score"><%= parseFloat(detail.alternatif[2].nilai_preferensi).toFixed(6) %></div>
+      </div>
+    </div>
+    <% } %>
+  </div>
+  <% } %>
+</div>
+
+<!-- Ranking Table -->
+<div class="card" style="margin-bottom:24px">
+  <div class="card-header">
+    <div class="card-title">
+      <div class="card-title-icon"><i class='bx bx-trophy'></i></div>
+      Tabel Ranking Lengkap
+    </div>
+    <span class="badge badge-primary"><%= detail.alternatif.length %> Alternatif</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th width="80">Ranking</th>
+          <th>Nama Alternatif</th>
+          <% if (detail.alternatif[0] && detail.alternatif[0].nilai) { %>
+            <% detail.alternatif[0].nilai.forEach(n => { %>
+              <th><%= n.nama_kriteria %></th>
+            <% }) %>
+          <% } %>
+          <th>Nilai Vi</th>
+          <th>Persentase</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% detail.alternatif.forEach(alt => { %>
+          <tr>
+            <td>
+              <div class="rank-badge <%= alt.ranking === 1 ? 'rank-1' : alt.ranking === 2 ? 'rank-2' : alt.ranking === 3 ? 'rank-3' : 'rank-other' %>">
+                <%= alt.ranking %>
+              </div>
+            </td>
+            <td>
+              <div style="font-weight:600">
+                <% if (alt.ranking === 1) { %>🏆 <% } %>
+                <%= alt.nama_alternatif %>
+              </div>
+              <% if (alt.ranking === 1) { %>
+                <span class="badge badge-success" style="font-size:10px;margin-top:4px">Terbaik</span>
+              <% } %>
+            </td>
+            <% if (alt.nilai) { %>
+              <% alt.nilai.forEach(n => { %>
+                <td>
+                  <span style="font-weight:600"><%= parseFloat(n.nilai).toLocaleString('id-ID') %></span>
+                  <div style="font-size:10px;color:var(--gray-400)">
+                    <%= n.tipe === 'benefit' ? '▲' : '▼' %>
+                  </div>
+                </td>
+              <% }) %>
+            <% } %>
+            <td>
+              <strong style="font-size:15px;color:var(--primary-700)">
+                <%= parseFloat(alt.nilai_preferensi).toFixed(6) %>
+              </strong>
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="flex:1;height:8px;background:var(--gray-200);border-radius:99px;overflow:hidden;min-width:60px">
+                  <div <%- 'style="height:100%;width:' + (parseFloat(alt.nilai_preferensi) * 100).toFixed(2) + '%;background:' + (alt.ranking === 1 ? 'var(--warning)' : 'var(--primary-500)') + ';border-radius:99px"' %>></div>
+                </div>
+                <span style="font-size:12px;font-weight:700;color:var(--gray-600)">
+                  <%= (parseFloat(alt.nilai_preferensi) * 100).toFixed(2) %>%
+                </span>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Metodologi Info -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <div class="card-title-icon"><i class='bx bx-book-open'></i></div>
+      Keterangan Metode Weighted Product
+    </div>
+  </div>
+  <div class="card-body">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
+      <div style="background:var(--primary-50);padding:16px;border-radius:var(--radius);border-left:3px solid var(--primary-400)">
+        <div style="font-weight:700;color:var(--primary-700);margin-bottom:6px">📐 Rumus Vektor S</div>
+        <div style="font-size:13px;color:var(--gray-700);line-height:1.8">
+          Si = Π (xij^Wj) untuk Benefit<br>
+          Si = Π (xij^-Wj) untuk Cost<br>
+          <small style="color:var(--gray-500)">xij = nilai alternatif, Wj = bobot kriteria</small>
+        </div>
+      </div>
+      <div style="background:var(--success-light);padding:16px;border-radius:var(--radius);border-left:3px solid var(--success)">
+        <div style="font-weight:700;color:#065f46;margin-bottom:6px">📊 Rumus Vektor V</div>
+        <div style="font-size:13px;color:var(--gray-700);line-height:1.8">
+          Vi = Si / Σ Si<br>
+          <small style="color:var(--gray-500)">Vi = nilai preferensi akhir, bernilai antara 0 dan 1</small>
+        </div>
+      </div>
+      <div style="background:var(--warning-light);padding:16px;border-radius:var(--radius);border-left:3px solid var(--warning)">
+        <div style="font-weight:700;color:#92400e;margin-bottom:6px">🏆 Ranking</div>
+        <div style="font-size:13px;color:var(--gray-700);line-height:1.8">
+          Alternatif dengan Vi terbesar = terbaik.<br>
+          <small style="color:var(--gray-500)">Total semua Vi = 1 (100%)</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/layout-foot') %>

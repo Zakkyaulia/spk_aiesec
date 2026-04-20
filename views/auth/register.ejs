@@ -1,0 +1,130 @@
+<%- include('../partials/auth-head') %>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <!-- Logo -->
+    <div class="auth-logo" style="flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px;">
+      <img src="/img/Aiesec2.png" alt="Logo AIESEC" style="height: 64px; object-fit: contain;">
+      <div class="auth-logo-text">
+        <h1>COACHFlow</h1>
+        <span>Coach AFL Workflow</span>
+      </div>
+    </div>
+
+    <h2 class="auth-title">Buat Akun Baru</h2>
+    <p class="auth-subtitle">Daftarkan diri Anda untuk mulai menggunakan sistem</p>
+
+    <!-- Error List -->
+    <% if (errors && errors.length > 0) { %>
+      <div class="alert alert-danger">
+        <i class='bx bx-error-circle' style="flex-shrink:0;margin-top:2px;font-size:18px"></i>
+        <ul>
+          <% errors.forEach(e => { %>
+            <li><%= e %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form action="/register" method="POST" id="registerForm">
+      <!-- Nama -->
+      <div class="form-group">
+        <label class="form-label" for="nama">Nama Lengkap</label>
+        <div class="input-wrapper">
+          <i class='bx bx-user input-icon'></i>
+          <input type="text" id="nama" name="nama" class="form-control"
+            placeholder="Masukkan nama lengkap"
+            value="<%= old.nama || '' %>" required autocomplete="name">
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label" for="email">Alamat Email</label>
+        <div class="input-wrapper">
+          <i class='bx bx-envelope input-icon'></i>
+          <input type="email" id="email" name="email" class="form-control"
+            placeholder="nama@email.com"
+            value="<%= old.email || '' %>" required autocomplete="email">
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrapper">
+          <input type="password" id="password" name="password"
+            class="form-control no-icon" style="padding-right:44px"
+            placeholder="Minimal 6 karakter" required autocomplete="new-password">
+          <button type="button" id="togglePw1"
+            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--gray-400);padding:2px">
+            <i class='bx bx-show' id="pwIcon1" style="font-size:18px"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Konfirmasi Password -->
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Konfirmasi Password</label>
+        <div class="input-wrapper">
+          <input type="password" id="confirm_password" name="confirm_password"
+            class="form-control no-icon" style="padding-right:44px"
+            placeholder="Ulangi password" required autocomplete="new-password">
+          <button type="button" id="togglePw2"
+            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--gray-400);padding:2px">
+            <i class='bx bx-show' id="pwIcon2" style="font-size:18px"></i>
+          </button>
+        </div>
+        <p id="pwMatchHint" style="font-size:12px;margin-top:4px;display:none"></p>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:8px">
+        <i class='bx bx-user-plus'></i>
+        Daftar
+      </button>
+    </form>
+
+    <div class="divider">atau</div>
+
+    <p style="text-align:center;font-size:14px;color:var(--gray-500)">
+      Sudah punya akun?
+      <a href="/login" style="color:var(--primary-600);font-weight:600">Masuk sekarang</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  function makeToggle(btnId, inputId, iconId) {
+    const btn = document.getElementById(btnId);
+    const inp = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    btn?.addEventListener('click', () => {
+      const isText = inp.type === 'text';
+      inp.type = isText ? 'password' : 'text';
+      icon.className = isText ? 'bx bx-show' : 'bx bx-hide';
+    });
+  }
+  makeToggle('togglePw1', 'password', 'pwIcon1');
+  makeToggle('togglePw2', 'confirm_password', 'pwIcon2');
+
+  // Password match hint
+  const pw = document.getElementById('password');
+  const cpw = document.getElementById('confirm_password');
+  const hint = document.getElementById('pwMatchHint');
+  function checkMatch() {
+    if (!cpw.value) { hint.style.display = 'none'; return; }
+    if (pw.value === cpw.value) {
+      hint.textContent = '✓ Password cocok';
+      hint.style.color = 'var(--success)';
+    } else {
+      hint.textContent = '✗ Password tidak cocok';
+      hint.style.color = 'var(--danger)';
+    }
+    hint.style.display = 'block';
+  }
+  pw?.addEventListener('input', checkMatch);
+  cpw?.addEventListener('input', checkMatch);
+</script>
+</body>
+</html>

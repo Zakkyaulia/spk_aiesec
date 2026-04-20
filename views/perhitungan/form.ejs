@@ -1,0 +1,236 @@
+<%- include('../partials/layout-head') %>
+<script>document.getElementById('pageTitle').textContent = 'Perhitungan WPM';</script>
+
+<div class="section-header">
+  <div>
+    <h1 class="section-title">
+      <i class='bx bxs-calculator' style="color:var(--primary-500)"></i>
+      Perhitungan Weighted Product
+    </h1>
+    <p style="color:var(--gray-500);font-size:14px;margin-top:4px">
+      Isi data alternatif dan nilai kriteria untuk dihitung menggunakan metode WPM
+    </p>
+  </div>
+</div>
+
+<% if (!bobotValid) { %>
+  <div class="alert alert-warning">
+    <i class='bx bxs-error' style="font-size:20px;flex-shrink:0;margin-top:2px"></i>
+    <div>
+      <strong>Bobot kriteria belum valid!</strong>
+      Total bobot saat ini = <strong><%= totalBobot %></strong> (harus = 1.0000).
+      <a href="/kriteria" style="color:#92400e;font-weight:700;text-decoration:underline">Sesuaikan bobot kriteria terlebih dahulu →</a>
+    </div>
+  </div>
+<% } %>
+
+<% if (kriteria.length === 0) { %>
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-icon">⚙️</div>
+      <div class="empty-title">Belum ada kriteria</div>
+      <div class="empty-text">Tambahkan kriteria terlebih dahulu sebelum melakukan perhitungan</div>
+      <a href="/kriteria/create" class="btn btn-primary">
+        <i class='bx bx-plus'></i>
+        Tambah Kriteria
+      </a>
+    </div>
+  </div>
+<% } else { %>
+
+<!-- Errors -->
+<% if (errors && errors.length > 0) { %>
+  <div class="alert alert-danger">
+    <i class='bx bx-error-circle' style="flex-shrink:0;font-size:18px;margin-top:2px"></i>
+    <ul>
+      <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<form action="/perhitungan/proses" method="POST" id="wpmForm">
+  <!-- Header Info -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-title-icon"><i class='bx bx-info-circle'></i></div>
+        Informasi Perhitungan
+      </div>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="form-grid">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label" for="judul">
+            Judul Perhitungan <span style="color:var(--danger)">*</span>
+          </label>
+          <div class="input-wrapper">
+            <i class='bx bx-text input-icon'></i>
+            <input type="text" id="judul" name="judul" class="form-control"
+              placeholder="Contoh: Seleksi Beasiswa 2024"
+              required>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label" for="jumlah_alternatif">
+            Jumlah Alternatif <span style="color:var(--danger)">*</span>
+          </label>
+          <div class="input-wrapper">
+            <i class='bx bx-group input-icon'></i>
+            <input type="number" id="jumlah_alternatif" name="jumlah_alternatif"
+              class="form-control no-spinner" placeholder="Min 2, Max 50"
+              min="2" max="50" required
+              onkeydown="return ['Backspace','Delete','ArrowLeft','ArrowRight','Tab'].includes(event.key) || (event.key >= '0' && event.key <= '9')">
+          </div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:16px;margin-bottom:0">
+        <label class="form-label" for="keterangan">Keterangan (opsional)</label>
+        <div class="input-wrapper">
+          <i class='bx bx-comment input-icon'></i>
+          <input type="text" id="keterangan" name="keterangan" class="form-control"
+            placeholder="Catatan tambahan...">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kriteria Summary -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-title-icon"><i class='bx bx-list-check'></i></div>
+        Kriteria yang Digunakan (<%= kriteria.length %>)
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nama Kriteria</th>
+            <th>Bobot</th>
+            <th>Tipe</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% kriteria.forEach((k, i) => { %>
+            <tr>
+              <td><%= i + 1 %></td>
+              <td style="font-weight:600"><%= k.nama_kriteria %></td>
+              <td style="font-weight:700;color:var(--primary-700)"><%= parseFloat(k.bobot).toFixed(4) %></td>
+              <td>
+                <span class="badge <%= k.tipe === 'benefit' ? 'badge-success' : 'badge-danger' %>">
+                  <%= k.tipe === 'benefit' ? '▲ Benefit' : '▼ Cost' %>
+                </span>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Alternatif Container (generated by JS) -->
+  <div id="altContainer" class="alt-grid" style="margin-bottom:20px">
+    <!-- Generated dynamically -->
+  </div>
+
+  <!-- Generate Button -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <p style="font-weight:600;color:var(--gray-700);margin-bottom:4px">Siap untuk mengisi data alternatif?</p>
+        <p style="font-size:13px;color:var(--gray-500)">
+          Masukkan jumlah alternatif di atas, lalu klik tombol di samping untuk men-generate form input.
+        </p>
+      </div>
+      <button type="button" class="btn btn-outline-primary" onclick="generateAlternatif()">
+        <i class='bx bx-refresh'></i>
+        Generate Form Alternatif
+      </button>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div style="display:flex;gap:12px;justify-content:flex-end">
+    <a href="/dashboard" class="btn btn-secondary">Batal</a>
+    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" disabled>
+      <i class='bx bx-calculator'></i>
+      Hitung WPM
+    </button>
+  </div>
+</form>
+
+<% } %>
+
+<script>
+  const kriteria = <%- JSON.stringify(kriteria) %>;
+
+  function generateAlternatif() {
+    const n = parseInt(document.getElementById('jumlah_alternatif').value);
+    if (!n || n < 2 || n > 50) {
+      alert('Masukkan jumlah alternatif yang valid (2 - 50)');
+      return;
+    }
+
+    const container = document.getElementById('altContainer');
+    container.innerHTML = '';
+
+    for (let i = 0; i < n; i++) {
+      const card = document.createElement('div');
+      card.className = 'alt-card';
+      let html = `
+        <div class="alt-header">
+          <div class="alt-number">${i + 1}</div>
+          <div>
+            <label class="form-label" style="margin:0;font-size:15px">Alternatif ke-${i + 1}</label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="nama_alt_${i}">
+            Nama Alternatif <span style="color:var(--danger)">*</span>
+          </label>
+          <div class="input-wrapper">
+            <i class="bx bx-user input-icon"></i>
+            <input type="text" id="nama_alt_${i}" name="nama_alt_${i}"
+              class="form-control" placeholder="Masukkan nama..." required>
+          </div>
+        </div>
+        <div class="nilai-grid">
+      `;
+      kriteria.forEach((k, j) => {
+        html += `
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label" style="font-size:12px" for="nilai_${i}_${j}">
+              ${k.nama_kriteria}
+              <span class="badge ${k.tipe === 'benefit' ? 'badge-success' : 'badge-danger'}" style="font-size:9px;padding:2px 6px">
+                ${k.tipe === 'benefit' ? '▲' : '▼'}
+              </span>
+            </label>
+            <input type="number" id="nilai_${i}_${j}" name="nilai_${i}_${j}"
+              class="form-control no-icon" placeholder="1-5" step="0.01" min="1" max="5" required>
+          </div>
+        `;
+      });
+      html += `</div>`;
+      card.innerHTML = html;
+      container.appendChild(card);
+    }
+
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // Also generate when pressing Enter on jumlah_alternatif
+  document.getElementById('jumlah_alternatif')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); generateAlternatif(); }
+  });
+</script>
+
+<style>
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr !important; }
+  }
+</style>
+
+<%- include('../partials/layout-foot') %>

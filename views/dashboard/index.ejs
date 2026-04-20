@@ -1,0 +1,166 @@
+<%- include('../partials/layout-head') %>
+
+<script>document.getElementById('pageTitle').textContent = 'Dashboard';</script>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <i class='bx bx-slider-alt'></i>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value"><%= kriteria.length %></div>
+      <div class="stat-label">Total Kriteria</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <i class='bx bxs-calculator'></i>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value"><%= history.length %></div>
+      <div class="stat-label">Total Perhitungan</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon <%= bobotValid ? 'green' : 'yellow' %>">
+      <i class='bx <%= bobotValid ? "bxs-check-circle" : "bxs-error" %>'></i>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value" style="font-size:20px;"><%= totalBobot %></div>
+      <div class="stat-label">Total Bobot Kriteria</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <i class='bx bxs-bar-chart-alt-2'></i>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value">WPM</div>
+      <div class="stat-label">Metode Aktif</div>
+    </div>
+  </div>
+</div>
+
+<!-- Status Bobot -->
+<% if (kriteria.length > 0) { %>
+<div class="bobot-indicator <%= bobotValid ? 'bobot-valid' : 'bobot-invalid' %>">
+  <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+    <i class='bx <%= bobotValid ? "bxs-check-shield" : "bxs-error" %>' <%- 'style="font-size:22px;color:' + (bobotValid ? 'var(--success)' : 'var(--warning)') + '"' %>></i>
+    <span <%- 'style="font-weight:600;font-size:14px;color:' + (bobotValid ? '#065f46' : '#92400e') + '"' %>>
+      <%= bobotValid ? 'Bobot valid — Siap menghitung!' : `Total bobot = ${totalBobot} (harus = 1.0000)` %>
+    </span>
+  </div>
+  <div class="bobot-progress-bar">
+    <div class="bobot-fill" <%- 'style="width:' + Math.min(parseFloat(totalBobot) * 100, 100) + '%;background:' + (bobotValid ? 'var(--success)' : 'var(--warning)') + '"' %>></div>
+  </div>
+  <span <%- 'style="font-size:13px;font-weight:700;color:' + (bobotValid ? '#065f46' : '#92400e') + ';flex-shrink:0"' %>><%= (parseFloat(totalBobot) * 100).toFixed(1) %>%</span>
+</div>
+<% } %>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;">
+  <!-- Quick Actions -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-title-icon"><i class='bx bx-zap'></i></div>
+        Aksi Cepat
+      </div>
+    </div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+      <a href="/kriteria/create" class="btn btn-primary">
+        <i class='bx bx-plus'></i>
+        Tambah Kriteria Baru
+      </a>
+      <a href="/perhitungan" class="btn <%= bobotValid ? 'btn-success' : 'btn-secondary' %>">
+        <i class='bx bx-calculator'></i>
+        <%= bobotValid ? 'Mulai Perhitungan WPM' : 'Perhitungan (Lengkapi Bobot Dulu)' %>
+      </a>
+      <a href="/history" class="btn btn-outline-primary">
+        <i class='bx bx-history'></i>
+        Lihat History
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent History -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-title-icon"><i class='bx bx-time-five'></i></div>
+        History Terakhir
+      </div>
+      <a href="/history" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+    </div>
+    <div class="card-body" style="padding:0">
+      <% if (history.length === 0) { %>
+        <div class="empty-state" style="padding:40px">
+          <div class="empty-icon">📊</div>
+          <div class="empty-title">Belum ada perhitungan</div>
+          <div class="empty-text">Mulai perhitungan pertama Anda</div>
+        </div>
+      <% } else { %>
+        <% history.slice(0, 5).forEach((h, i) => { %>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--gray-100)">
+            <div>
+              <div style="font-weight:600;font-size:14px;color:var(--gray-800)"><%= h.judul %></div>
+              <div style="font-size:12px;color:var(--gray-400);margin-top:2px">
+                <i class='bx bx-group'></i> <%= h.jumlah_alternatif %> alternatif &nbsp;•&nbsp;
+                <%= new Date(h.created_at).toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'}) %>
+              </div>
+            </div>
+            <a href="/history/<%= h.id %>" class="btn btn-sm btn-outline-primary">
+              <i class='bx bx-show'></i>
+            </a>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Kriteria Preview -->
+<% if (kriteria.length > 0) { %>
+<div class="card" style="margin-top:24px">
+  <div class="card-header">
+    <div class="card-title">
+      <div class="card-title-icon"><i class='bx bx-list-check'></i></div>
+      Kriteria Aktif
+    </div>
+    <a href="/kriteria" class="btn btn-sm btn-outline-primary">Kelola</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nama Kriteria</th>
+          <th>Bobot</th>
+          <th>%</th>
+          <th>Tipe</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% kriteria.forEach((k, i) => { %>
+          <tr>
+            <td><%= i + 1 %></td>
+            <td style="font-weight:500"><%= k.nama_kriteria %></td>
+            <td><strong><%= parseFloat(k.bobot).toFixed(4) %></strong></td>
+            <td><%= (parseFloat(k.bobot) * 100).toFixed(1) %>%</td>
+            <td>
+              <span class="badge <%= k.tipe === 'benefit' ? 'badge-success' : 'badge-danger' %>">
+                <%= k.tipe === 'benefit' ? '▲ Benefit' : '▼ Cost' %>
+              </span>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<% } %>
+
+<%- include('../partials/layout-foot') %>

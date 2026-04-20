@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <meta name="description" content="COACHFlow - Coach AFL Workflow">
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/img/Logoaiesec.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+  <!-- Notyf -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand" style="gap: 12px; justify-content: flex-start;">
+      <div style="background: white; border-radius: 8px; padding: 5px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0;">
+        <img src="/img/Logoaiesec.png" alt="Logo AIESEC" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+      </div>
+      <div class="sidebar-brand-text">
+        <h2>COACHFlow</h2>
+        <span>Coach AFL Workflow</span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+
+      <a href="/dashboard" class="nav-item <%= active === 'dashboard' ? 'active' : '' %>">
+        <i class='bx bxs-dashboard nav-item-icon'></i>
+        <span>Dashboard</span>
+      </a>
+
+      <div class="nav-section-label" style="margin-top:16px">SPK</div>
+
+      <a href="/kriteria" class="nav-item <%= active === 'kriteria' ? 'active' : '' %>">
+        <i class='bx bx-slider-alt nav-item-icon'></i>
+        <span>Kelola Kriteria</span>
+      </a>
+
+      <a href="/perhitungan" class="nav-item <%= active === 'perhitungan' ? 'active' : '' %>">
+        <i class='bx bxs-calculator nav-item-icon'></i>
+        <span>Perhitungan WPM</span>
+      </a>
+
+      <a href="/history" class="nav-item <%= active === 'history' ? 'active' : '' %>">
+        <i class='bx bxs-time-five nav-item-icon'></i>
+        <span>History</span>
+      </a>
+    </nav>
+
+    <!-- Footer / User Info -->
+    <div class="sidebar-footer">
+      <a href="/profil" class="sidebar-user">
+        <div class="sidebar-avatar">
+          <%= user.nama ? user.nama.charAt(0).toUpperCase() : 'U' %>
+        </div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-username"><%= user.nama %></div>
+          <div class="sidebar-useremail"><%= user.email %></div>
+        </div>
+      </a>
+      <a href="/logout" class="nav-item" style="color:rgba(255,100,100,0.85)">
+        <i class='bx bx-log-out nav-item-icon'></i>
+        <span>Keluar</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">
+          <i class='bx bx-menu'></i>
+        </button>
+        <div>
+          <div class="page-title" id="pageTitle">Dashboard</div>
+          <div class="breadcrumb" id="pageBreadcrumb"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-date" id="topbarDate"></span>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">

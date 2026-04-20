@@ -1,0 +1,182 @@
+<%- include('../partials/layout-head') %>
+<script>document.getElementById('pageTitle').textContent = 'Profil Saya';</script>
+
+<div class="section-header">
+  <h1 class="section-title">
+    <i class='bx bxs-user-circle' style="color:var(--primary-500)"></i>
+    Profil Saya
+  </h1>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;align-items:start">
+
+  <!-- === PROFIL CARD === -->
+  <div class="card">
+    <!-- Avatar Banner -->
+    <div class="profile-avatar-container">
+      <div class="profile-avatar">
+        <%= user.nama ? user.nama.charAt(0).toUpperCase() : 'U' %>
+      </div>
+      <div class="profile-nama"><%= user.nama %></div>
+      <div class="profile-email"><%= user.email %></div>
+    </div>
+
+    <div class="card-body">
+      <div style="font-size:12px;color:var(--gray-400);margin-bottom:20px;text-align:center">
+        Bergabung sejak <%= user.created_at ? new Date(user.created_at).toLocaleDateString('id-ID', {month:'long',year:'numeric'}) : '-' %>
+      </div>
+
+      <!-- Errors -->
+      <% if (errors && errors.length > 0) { %>
+        <div class="alert alert-danger">
+          <i class='bx bx-error-circle' style="flex-shrink:0;font-size:18px;margin-top:2px"></i>
+          <ul>
+            <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <form action="/profil/update" method="POST" id="profilForm">
+        <div class="form-group">
+          <label class="form-label" for="nama">Nama Lengkap</label>
+          <div class="input-wrapper">
+            <i class='bx bx-user input-icon'></i>
+            <input type="text" id="nama" name="nama" class="form-control"
+              value="<%= user.nama %>" required placeholder="Nama lengkap">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Alamat Email</label>
+          <div class="input-wrapper">
+            <i class='bx bx-envelope input-icon'></i>
+            <input type="email" id="email" name="email" class="form-control"
+              value="<%= user.email %>" required placeholder="Email">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">
+          <i class='bx bx-save'></i>
+          Simpan Perubahan Profil
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- === GANTI PASSWORD === -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-title-icon"><i class='bx bx-lock'></i></div>
+        Ganti Password
+      </div>
+    </div>
+    <div class="card-body">
+      <!-- PW Errors -->
+      <% if (pw_errors && pw_errors.length > 0) { %>
+        <div class="alert alert-danger">
+          <i class='bx bx-error-circle' style="flex-shrink:0;font-size:18px;margin-top:2px"></i>
+          <ul>
+            <% pw_errors.forEach(e => { %><li><%= e %></li><% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <form action="/profil/password" method="POST">
+        <div class="form-group">
+          <label class="form-label" for="current_password">Password Lama</label>
+          <div class="input-wrapper">
+            <input type="password" id="current_password" name="current_password"
+              class="form-control no-icon" style="padding-right:44px"
+              placeholder="Masukkan password lama" required>
+            <button type="button" onclick="togglePwd('current_password', 'icon1')" class="pw-toggle">
+              <i class='bx bx-show' id="icon1" style="font-size:18px"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="new_password">Password Baru</label>
+          <div class="input-wrapper">
+            <input type="password" id="new_password" name="new_password"
+              class="form-control no-icon" style="padding-right:44px"
+              placeholder="Minimal 6 karakter" required>
+            <button type="button" onclick="togglePwd('new_password', 'icon2')" class="pw-toggle">
+              <i class='bx bx-show' id="icon2" style="font-size:18px"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirm_new_password">Konfirmasi Password Baru</label>
+          <div class="input-wrapper">
+            <input type="password" id="confirm_new_password" name="confirm_new_password"
+              class="form-control no-icon" style="padding-right:44px"
+              placeholder="Ulangi password baru" required>
+            <button type="button" onclick="togglePwd('confirm_new_password', 'icon3')" class="pw-toggle">
+              <i class='bx bx-show' id="icon3" style="font-size:18px"></i>
+            </button>
+          </div>
+          <p id="pwMatchInfo" style="font-size:12px;margin-top:4px;display:none"></p>
+        </div>
+        <button type="submit" class="btn btn-warning w-100">
+          <i class='bx bx-key'></i>
+          Ganti Password
+        </button>
+      </form>
+
+      <!-- Security Info -->
+      <div style="margin-top:16px;padding:12px;background:var(--gray-50);border-radius:var(--radius);border:1px solid var(--gray-200)">
+        <div style="font-size:12px;color:var(--gray-500);line-height:1.8">
+          <i class='bx bx-shield'></i> Tips keamanan:<br>
+          • Gunakan minimal 8 karakter<br>
+          • Kombinasikan huruf, angka, dan simbol<br>
+          • Jangan gunakan password yang mudah ditebak
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  .pw-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--gray-400);
+    padding: 2px;
+    transition: color 0.2s;
+  }
+  .pw-toggle:hover { color: var(--primary-500); }
+</style>
+
+<script>
+  function togglePwd(inputId, iconId) {
+    const inp = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    const isText = inp.type === 'text';
+    inp.type = isText ? 'password' : 'text';
+    icon.className = isText ? 'bx bx-show' : 'bx bx-hide';
+  }
+
+  // Password match
+  const np = document.getElementById('new_password');
+  const cp = document.getElementById('confirm_new_password');
+  const info = document.getElementById('pwMatchInfo');
+  function checkPwMatch() {
+    if (!cp.value) { info.style.display = 'none'; return; }
+    if (np.value === cp.value) {
+      info.textContent = '✓ Password cocok';
+      info.style.color = 'var(--success)';
+    } else {
+      info.textContent = '✗ Password tidak cocok';
+      info.style.color = 'var(--danger)';
+    }
+    info.style.display = 'block';
+  }
+  np?.addEventListener('input', checkPwMatch);
+  cp?.addEventListener('input', checkPwMatch);
+</script>
+
+<%- include('../partials/layout-foot') %>

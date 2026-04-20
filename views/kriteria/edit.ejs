@@ -1,0 +1,122 @@
+<%- include('../partials/layout-head') %>
+<script>document.getElementById('pageTitle').textContent = 'Edit Kriteria';</script>
+
+<div class="section-header">
+  <div>
+    <h1 class="section-title">
+      <i class='bx bx-edit' style="color:var(--primary-500)"></i>
+      Edit Kriteria
+    </h1>
+    <p style="color:var(--gray-500);font-size:14px;margin-top:4px">Perbarui data kriteria</p>
+  </div>
+  <a href="/kriteria" class="btn btn-secondary">
+    <i class='bx bx-arrow-back'></i>
+    Kembali
+  </a>
+</div>
+
+<div style="max-width:600px">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-title-icon"><i class='bx bx-edit-alt'></i></div>
+        Form Edit Kriteria
+      </div>
+      <span class="badge badge-primary">ID: <%= kriteria.id %></span>
+    </div>
+    <div class="card-body">
+      <!-- Errors -->
+      <% if (errors && errors.length > 0) { %>
+        <div class="alert alert-danger">
+          <i class='bx bx-error-circle' style="flex-shrink:0;font-size:18px;margin-top:2px"></i>
+          <ul>
+            <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <form action="/kriteria/edit/<%= kriteria.id %>?_method=PUT" method="POST" id="editForm">
+        <input type="hidden" name="_method" value="PUT">
+
+        <!-- Nama Kriteria -->
+        <div class="form-group">
+          <label class="form-label" for="nama_kriteria">
+            Nama Kriteria <span style="color:var(--danger)">*</span>
+          </label>
+          <div class="input-wrapper">
+            <i class='bx bx-tag input-icon'></i>
+            <input
+              type="text"
+              id="nama_kriteria"
+              name="nama_kriteria"
+              class="form-control"
+              value="<%= kriteria.nama_kriteria %>"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- Bobot -->
+        <div class="form-group">
+          <label class="form-label" for="bobot">
+            Bobot Kriteria <span style="color:var(--danger)">*</span>
+          </label>
+          <div class="input-wrapper">
+            <i class='bx bx-slider input-icon'></i>
+            <input
+              type="number"
+              id="bobot"
+              name="bobot"
+              class="form-control"
+              value="<%= parseFloat(kriteria.bobot).toFixed(4) %>"
+              step="0.0001"
+              min="0.0001"
+              max="1"
+              required
+            >
+          </div>
+          <p class="text-sm text-gray mt-1">Nilai antara 0 dan 1. Total semua bobot harus = 1.</p>
+          <div id="bobotPreview" style="margin-top:8px">
+            <span style="font-size:13px;color:var(--primary-700);font-weight:600" id="bobotPctText">
+              = <%= (parseFloat(kriteria.bobot) * 100).toFixed(2) %>%
+            </span>
+          </div>
+        </div>
+
+        <!-- Tipe -->
+        <div class="form-group">
+          <label class="form-label" for="tipe">
+            Tipe Kriteria <span style="color:var(--danger)">*</span>
+          </label>
+          <select id="tipe" name="tipe" class="form-select" required>
+            <option value="benefit" <%= kriteria.tipe === 'benefit' ? 'selected' : '' %>>
+              ▲ Benefit (Nilai lebih besar = lebih baik)
+            </option>
+            <option value="cost" <%= kriteria.tipe === 'cost' ? 'selected' : '' %>>
+              ▼ Cost (Nilai lebih kecil = lebih baik)
+            </option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
+          <a href="/kriteria" class="btn btn-secondary">Batal</a>
+          <button type="submit" class="btn btn-warning">
+            <i class='bx bx-save'></i>
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const bobotInput = document.getElementById('bobot');
+  const bobotPctText = document.getElementById('bobotPctText');
+  bobotInput?.addEventListener('input', () => {
+    const v = parseFloat(bobotInput.value);
+    bobotPctText.textContent = (!isNaN(v) && v > 0 && v <= 1) ? `= ${(v * 100).toFixed(2)}%` : '';
+  });
+</script>
+
+<%- include('../partials/layout-foot') %>

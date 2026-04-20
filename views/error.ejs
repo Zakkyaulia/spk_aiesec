@@ -1,0 +1,14 @@
+<%- include('./partials/auth-head') %>
+
+<div class="error-page">
+  <div class="error-code" style="font-size:80px">⚠️</div>
+  <h1 class="error-title">Terjadi Kesalahan</h1>
+  <p class="error-text"><%= message || 'Terjadi kesalahan internal server.' %></p>
+  <a href="/dashboard" class="btn btn-primary btn-lg">
+    <i class='bx bx-home'></i>
+    Kembali ke Dashboard
+  </a>
+</div>
+
+</body>
+</html>

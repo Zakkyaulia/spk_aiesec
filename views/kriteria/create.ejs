@@ -1,0 +1,151 @@
+<%- include('../partials/layout-head') %>
+<script>document.getElementById('pageTitle').textContent = 'Tambah Kriteria';</script>
+
+<div class="section-header">
+  <div>
+    <h1 class="section-title">
+      <i class='bx bx-plus-circle' style="color:var(--primary-500)"></i>
+      Tambah Kriteria
+    </h1>
+    <p style="color:var(--gray-500);font-size:14px;margin-top:4px">Tambahkan kriteria baru untuk perhitungan WPM</p>
+  </div>
+  <a href="/kriteria" class="btn btn-secondary">
+    <i class='bx bx-arrow-back'></i>
+    Kembali
+  </a>
+</div>
+
+<div style="max-width:600px">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-title-icon"><i class='bx bx-edit-alt'></i></div>
+        Form Tambah Kriteria
+      </div>
+    </div>
+    <div class="card-body">
+      <!-- Errors -->
+      <% if (errors && errors.length > 0) { %>
+        <div class="alert alert-danger">
+          <i class='bx bx-error-circle' style="flex-shrink:0;font-size:18px;margin-top:2px"></i>
+          <ul>
+            <% errors.forEach(e => { %><li><%= e %></li><% }) %>
+          </ul>
+        </div>
+      <% } %>
+
+      <form action="/kriteria/create" method="POST" id="kriteriaForm">
+        <!-- Nama Kriteria -->
+        <div class="form-group">
+          <label class="form-label" for="nama_kriteria">
+            Nama Kriteria <span style="color:var(--danger)">*</span>
+          </label>
+          <div class="input-wrapper">
+            <i class='bx bx-tag input-icon'></i>
+            <input
+              type="text"
+              id="nama_kriteria"
+              name="nama_kriteria"
+              class="form-control"
+              placeholder="Contoh: IPK, Nilai Tes, Pengalaman..."
+              value="<%= old.nama_kriteria || '' %>"
+              required
+            >
+          </div>
+        </div>
+
+        <!-- Bobot -->
+        <div class="form-group">
+          <label class="form-label" for="bobot">
+            Bobot Kriteria <span style="color:var(--danger)">*</span>
+          </label>
+          <div class="input-wrapper">
+            <i class='bx bx-slider input-icon'></i>
+            <input
+              type="number"
+              id="bobot"
+              name="bobot"
+              class="form-control"
+              placeholder="Contoh: 0.3"
+              value="<%= old.bobot || '' %>"
+              step="0.0001"
+              min="0.0001"
+              max="1"
+              required
+            >
+          </div>
+          <p class="text-sm text-gray mt-1">Nilai antara 0 dan 1. Total semua bobot harus = 1.</p>
+          <div id="bobotPreview" style="margin-top:8px;display:none">
+            <span style="font-size:13px;color:var(--primary-700);font-weight:600" id="bobotPctText"></span>
+          </div>
+        </div>
+
+        <!-- Tipe -->
+        <div class="form-group">
+          <label class="form-label" for="tipe">
+            Tipe Kriteria <span style="color:var(--danger)">*</span>
+          </label>
+          <select id="tipe" name="tipe" class="form-select" required>
+            <option value="">-- Pilih Tipe --</option>
+            <option value="benefit" <%= old.tipe === 'benefit' ? 'selected' : '' %>>
+              ▲ Benefit (Nilai lebih besar = lebih baik)
+            </option>
+            <option value="cost" <%= old.tipe === 'cost' ? 'selected' : '' %>>
+              ▼ Cost (Nilai lebih kecil = lebih baik)
+            </option>
+          </select>
+          <div id="tipeInfo" style="margin-top:8px;padding:10px 12px;border-radius:var(--radius-sm);font-size:13px;display:none"></div>
+        </div>
+
+        <div class="card-footer" style="background:transparent;padding:0;margin-top:8px;border:none">
+          <a href="/kriteria" class="btn btn-secondary">Batal</a>
+          <button type="submit" class="btn btn-primary">
+            <i class='bx bx-save'></i>
+            Simpan Kriteria
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Bobot preview
+  const bobotInput = document.getElementById('bobot');
+  const bobotPreview = document.getElementById('bobotPreview');
+  const bobotPctText = document.getElementById('bobotPctText');
+  bobotInput?.addEventListener('input', () => {
+    const v = parseFloat(bobotInput.value);
+    if (!isNaN(v) && v > 0 && v <= 1) {
+      bobotPctText.textContent = `= ${(v * 100).toFixed(2)}%`;
+      bobotPreview.style.display = 'block';
+    } else {
+      bobotPreview.style.display = 'none';
+    }
+  });
+
+  // Tipe info
+  const tipeSelect = document.getElementById('tipe');
+  const tipeInfo = document.getElementById('tipeInfo');
+  const tipeInfoMap = {
+    benefit: { bg: 'var(--success-light)', color: '#065f46', text: '▲ <strong>Benefit</strong>: Semakin besar nilainya, semakin baik alternatif tersebut. Contoh: IPK, nilai tes, pengalaman kerja.' },
+    cost: { bg: 'var(--danger-light)', color: '#991b1b', text: '▼ <strong>Cost</strong>: Semakin kecil nilainya, semakin baik alternatif tersebut. Contoh: biaya, usia (jika lebih muda lebih baik), waktu.' }
+  };
+  tipeSelect?.addEventListener('change', () => {
+    const opt = tipeInfoMap[tipeSelect.value];
+    if (opt) {
+      tipeInfo.style.background = opt.bg;
+      tipeInfo.style.color = opt.color;
+      tipeInfo.innerHTML = opt.text;
+      tipeInfo.style.display = 'block';
+    } else {
+      tipeInfo.style.display = 'none';
+    }
+  });
+
+  // Init if old value
+  if (tipeSelect?.value) tipeSelect.dispatchEvent(new Event('change'));
+  if (bobotInput?.value) bobotInput.dispatchEvent(new Event('input'));
+</script>
+
+<%- include('../partials/layout-foot') %>

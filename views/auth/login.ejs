@@ -1,0 +1,103 @@
+<%- include('../partials/auth-head') %>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <!-- Logo -->
+    <div class="auth-logo" style="flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px;">
+      <img src="/img/Aiesec2.png" alt="Logo AIESEC" style="height: 64px; object-fit: contain;">
+      <div class="auth-logo-text">
+        <h1>COACHFlow</h1>
+        <span>Coach AFL Workflow</span>
+      </div>
+    </div>
+
+    <h2 class="auth-title">Selamat Datang!</h2>
+    <p class="auth-subtitle">Masuk ke akun Anda untuk melanjutkan</p>
+
+    <!-- Error List -->
+    <% if (errors && errors.length > 0) { %>
+      <div class="alert alert-danger">
+        <i class='bx bx-error-circle' style="flex-shrink:0;margin-top:2px;font-size:18px"></i>
+        <ul>
+          <% errors.forEach(e => { %>
+            <li><%= e %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+    <% if (error_msg && error_msg.length > 0) { %>
+      <div class="alert alert-danger">
+        <i class='bx bx-error-circle'></i>
+        <span><%= error_msg %></span>
+      </div>
+    <% } %>
+
+    <form action="/login" method="POST" id="loginForm">
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label" for="email">Alamat Email</label>
+        <div class="input-wrapper">
+          <i class='bx bx-envelope input-icon'></i>
+          <input type="email" id="email" name="email" class="form-control"
+            placeholder="nama@email.com"
+            value="<%= old.email || '' %>" required autocomplete="email">
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <div class="input-wrapper">
+          <input type="password" id="password" name="password"
+            class="form-control no-icon"
+            style="padding-right:44px"
+            placeholder="Masukkan password" required autocomplete="current-password">
+          <button type="button" id="togglePw"
+            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--gray-400);padding:2px">
+            <i class='bx bx-show' id="pwIcon" style="font-size:18px"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:8px">
+        <i class='bx bx-log-in'></i>
+        Masuk
+      </button>
+    </form>
+
+    <div class="divider">atau</div>
+
+    <p style="text-align:center;font-size:14px;color:var(--gray-500)">
+      Belum punya akun?
+      <a href="/register" style="color:var(--primary-600);font-weight:600">Daftar sekarang</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  // Toggle password
+  const togglePw = document.getElementById('togglePw');
+  const pwInput = document.getElementById('password');
+  const pwIcon = document.getElementById('pwIcon');
+  togglePw?.addEventListener('click', () => {
+    const isText = pwInput.type === 'text';
+    pwInput.type = isText ? 'password' : 'text';
+    pwIcon.className = isText ? 'bx bx-show' : 'bx bx-hide';
+  });
+
+  // SweetAlert untuk pesan sukses (setelah register)
+  <% if (success_msg && success_msg.length > 0) { %>
+    window.addEventListener('DOMContentLoaded', () => {
+      Swal.fire({
+        icon: 'success',
+        title: 'Berhasil!',
+        text: '<%= success_msg.toString().replace(/'/g, "\\'") %>',
+        confirmButtonColor: '#2563eb',
+        confirmButtonText: 'OK'
+      });
+    });
+  <% } %>
+</script>
+</body>
+</html>
